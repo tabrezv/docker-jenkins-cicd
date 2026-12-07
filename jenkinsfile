@@ -1,0 +1,30 @@
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Checking source code...'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh 'docker build -t tabrez-devops-app:v1 .'
+            }
+        }
+
+        stage('Stop Old Container') {
+            steps {
+                sh 'docker rm -f devops-container || true'
+            }
+        }
+
+        stage('Deploy Application') {
+            steps {
+                sh 'docker run -d -p 8081:80 --name devops-container tabrez-devops-app:v1'
+            }
+        }
+    }
+}
